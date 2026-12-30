@@ -115,6 +115,22 @@ main { max-width: 960px; margin: 0 auto; padding: 28px 16px 60px; }
 .section { display: none; }
 .section.active { display: block; }
 
+/* ── Heute ── */
+.home-grid { display: flex; flex-direction: column; gap: 16px; }
+.home-card { background: var(--white); border: 1px solid var(--border); border-radius: 6px; padding: 14px 18px 8px; }
+.home-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.home-head h3 { font-family: 'DM Serif Display', serif; font-weight: 400; font-size: 1.2rem; }
+.home-link { border: none; background: none; font-family: inherit; font-size: .88rem; color: var(--accent); cursor: pointer; padding: 6px 0; white-space: nowrap; }
+.home-link:hover { text-decoration: underline; }
+.home-meal { display: flex; gap: 14px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.home-meal:last-child { border-bottom: none; }
+.home-meal .label { flex: 0 0 96px; font-size: .85rem; color: var(--muted); }
+.home-meal .dish { flex: 1; font-size: 1.1rem; word-break: break-word; }
+.home-card .item-text { display: block; }
+.home-none { color: var(--muted); font-style: italic; }
+.home-note { color: var(--muted); font-size: .9rem; padding: 10px 0; }
+.plan-status { margin-top: 8px; font-size: .8rem; color: var(--muted); }
+
 /* ── Week nav ── */
 .week-nav { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
 .week-pill { background: var(--bg2); padding: 4px 14px; border-radius: 20px; font-size: .85rem; color: var(--muted); }
@@ -267,6 +283,10 @@ svg.icon { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-w
   .dict-name-hint { display: none; }
   .shop-cat-select { max-width: none; flex: 1 1 140px; }
   main { padding: 22px 14px 70px; }
+  /* Der Wochenplan passt ganz ins Bild, sonst rutscht der Wochentag beim Tippen weg. */
+  .plan-table { min-width: 0; }
+  .day-label { width: 78px; font-size: .85rem; }
+  .week-nav { gap: 8px; }
 }
 </style>
 </head>
@@ -339,35 +359,39 @@ svg.icon { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-w
 
 <nav>
   <div class="nav-inner">
-    <button class="tab-btn active" onclick="showTab('plan',this)">
+    <button class="tab-btn active" data-tab="home" onclick="showTab('home')">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 9.5V21h14V9.5M10 21v-6h4v6"/></svg>
+      Heute
+    </button>
+    <button class="tab-btn" data-tab="plan" onclick="showTab('plan')">
       <svg class="icon" viewBox="0 0 24 24"><path d="M8 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z"/><path d="M8 2v6h6M10 13h4M10 17h4M8 13h.01M8 17h.01"/></svg>
       Wochenplan
     </button>
-    <button class="tab-btn" onclick="showTab('shop',this)">
+    <button class="tab-btn" data-tab="shop" onclick="showTab('shop')">
       <svg class="icon" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4zM3 6h18M16 10a4 4 0 01-8 0"/></svg>
       Einkauf
     </button>
-    <button class="tab-btn" onclick="showTab('notes',this)">
+    <button class="tab-btn" data-tab="notes" onclick="showTab('notes')">
       <svg class="icon" viewBox="0 0 24 24"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
       Ideen
     </button>
-    <button class="tab-btn" onclick="showTab('todo',this)">
+    <button class="tab-btn" data-tab="todo" onclick="showTab('todo')">
       <svg class="icon" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
       To-Do
     </button>
-    <button class="tab-btn" onclick="showTab('loans',this)">
+    <button class="tab-btn" data-tab="loans" onclick="showTab('loans')">
       <svg class="icon" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a2 2 0 012-2h16"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a2 2 0 01-2 2H3"/></svg>
       Leihliste
     </button>
-    <button class="tab-btn" onclick="showTab('milestones',this)">
+    <button class="tab-btn" data-tab="milestones" onclick="showTab('milestones')">
       <svg class="icon" viewBox="0 0 24 24"><path d="M12 2l2.4 5.2 5.6.7-4.2 3.9 1.1 5.6L12 14.7 7.1 17.4l1.1-5.6L4 7.9l5.6-.7z"/></svg>
       Meilensteine
     </button>
-    <button class="tab-btn" onclick="showTab('dict',this)">
+    <button class="tab-btn" data-tab="dict" onclick="showTab('dict')">
       <svg class="icon" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/><path d="M9 7h7M9 11h5"/></svg>
       Wörterbuch
     </button>
-    <button class="tab-btn" onclick="showTab('archive',this)">
+    <button class="tab-btn" data-tab="archive" onclick="showTab('archive')">
       <svg class="icon" viewBox="0 0 24 24"><path d="M21 8v13H3V8M1 3h22v5H1zM10 12h4"/></svg>
       Archiv
     </button>
@@ -376,17 +400,32 @@ svg.icon { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-w
 
 <main>
 
+  <!-- ── HEUTE ── -->
+  <section id="sec-home" class="section active">
+    <h2 class="section-title" id="home-date"></h2>
+    <div class="home-grid">
+      <div class="home-card">
+        <div class="home-head"><h3>Essen heute</h3><button class="home-link" onclick="showToday()">Wochenplan →</button></div>
+        <div id="home-meals"></div>
+      </div>
+      <div class="home-card">
+        <div class="home-head"><h3>Fällige To-Dos</h3><button class="home-link" onclick="showTab('todo')">Alle To-Dos →</button></div>
+        <div id="home-todos"></div>
+      </div>
+      <div class="home-card">
+        <div class="home-head"><h3>Leihsachen</h3><button class="home-link" onclick="showTab('loans')">Leihliste →</button></div>
+        <div id="home-loans"></div>
+      </div>
+    </div>
+  </section>
+
   <!-- ── WOCHENPLAN ── -->
-  <section id="sec-plan" class="section active">
+  <section id="sec-plan" class="section">
     <div class="week-nav">
       <button class="btn" onclick="changeWeek(-1)">← Vorherige</button>
       <span class="week-pill" id="week-label">–</span>
       <button class="btn" onclick="changeWeek(1)">Nächste →</button>
       <button class="btn" id="today-btn" onclick="changeWeek(0,true)" style="display:none">Aktuelle Woche</button>
-      <button class="btn primary" onclick="savePlan()" id="save-btn">
-        <svg class="icon" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2zM17 21v-8H7v8M7 3v5h8"/></svg>
-        Speichern
-      </button>
     </div>
     <div class="table-wrap">
       <table class="plan-table" id="plan-table">
@@ -400,6 +439,7 @@ svg.icon { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-w
         <tbody id="plan-body"></tbody>
       </table>
     </div>
+    <div class="plan-status" id="plan-status">Wird automatisch gespeichert.</div>
     <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn" onclick="generateShopping()">
         <svg class="icon" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4zM3 6h18M16 10a4 4 0 01-8 0"/></svg>
@@ -586,13 +626,13 @@ svg.icon { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-w
 // Das SDK wird bewusst nicht fest eingebunden: Ist es einmal nicht erreichbar,
 // soll die App trotzdem starten und den zuletzt gespeicherten Stand zeigen,
 // statt als leere Seite dazustehen.
-let initializeApp, getDatabase, ref, set, get, onValue, push, remove;
+let initializeApp, getDatabase, ref, set, get, onValue, push, remove, runTransaction;
 let sdkReady = false;
 try {
   const appMod = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js");
   const dbMod  = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js");
   initializeApp = appMod.initializeApp;
-  ({ getDatabase, ref, set, get, onValue, push, remove } = dbMod);
+  ({ getDatabase, ref, set, get, onValue, push, remove, runTransaction } = dbMod);
   sdkReady = true;
 } catch (e) {
   console.warn('Firebase-SDK nicht erreichbar — die App läuft vorerst nur lokal.', e);
@@ -605,7 +645,8 @@ const syncLabel = document.getElementById('sync-label');
 
 function setSyncStatus(state) {
   syncDot.className = 'sync-dot ' + (state==='ok'?'ok':state==='err'?'err':'');
-  syncLabel.textContent = state==='ok'?'Synchronisiert':state==='err'?'Offline – lokal':state==='saving'?'Speichert…':'Verbinde…';
+  syncLabel.textContent = state==='ok'?'Synchronisiert':state==='err'?'Offline – lokal':'Verbinde…';
+  syncDot.title = syncLabel.textContent;
 }
 
 if (!isConfigured) {
@@ -619,7 +660,14 @@ if (isConfigured && sdkReady) {
   try {
     const app = initializeApp(FIREBASE_CONFIG);
     db = getDatabase(app);
-    setSyncStatus('ok');
+    // Der Punkt oben zeigt die echte Verbindung, nicht nur den gelungenen Start.
+    setSyncStatus('connecting');
+    const giveUp = setTimeout(()=>setSyncStatus('err'), 6000);
+    let wasOnline = false;
+    onValue(ref(db,'.info/connected'), snap=>{
+      if(snap.val()===true){ clearTimeout(giveUp); wasOnline=true; setSyncStatus('ok'); }
+      else if(wasOnline) setSyncStatus('err');
+    });
   } catch(e) {
     setSyncStatus('err');
     console.error('Firebase init error:', e);
@@ -632,20 +680,25 @@ if (isConfigured && sdkReady) {
 const DAYS = ["Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag","Sonntag"];
 const MEALS = ["Mittagessen","Abendessen"];
 let weekOffset = 0;
-let currentPlan = {};
-let archiveKeys = [];
 let notesTimer = null;
+let todoItems = [], loanItems = [];   // früh angelegt, weil die Startseite beide braucht
+
+// Datum in Ortszeit. toISOString() rechnet in UTC und liefert kurz nach
+// Mitternacht noch den Vortag — montags wäre das sogar die Vorwoche.
+function localISO(d=new Date()) {
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
 
 function getWeekKey(offset=0) {
   const now = new Date();
   const day = now.getDay()===0?7:now.getDay();
   const mon = new Date(now);
   mon.setDate(now.getDate()-day+1+offset*7);
-  return 'week-'+mon.toISOString().slice(0,10);
+  return 'week-'+localISO(mon);
 }
 
 function getWeekLabel(key) {
-  const d = new Date(key.replace('week-',''));
+  const d = new Date(key.replace('week-','')+'T12:00:00');
   const e = new Date(d); e.setDate(d.getDate()+6);
   const f = x => x.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'});
   return `${f(d)} – ${f(e)} ${e.getFullYear()}`;
@@ -725,10 +778,48 @@ if ('serviceWorker' in navigator) {
   });
 }
 
-// ── Plan rendering ───────────────────────────────────────────
-function renderPlan(plan) {
+// ── Wochenplan ───────────────────────────────────────────────
+// Jede Woche wird live mitgehört und jedes Feld einzeln gespeichert. So können
+// zwei Personen gleichzeitig planen, ohne sich gegenseitig zu überschreiben.
+const weeks = {};         // Wochenschlüssel → letzter bekannter Stand
+const watched = new Set();
+let viewKey = null;       // gerade angezeigte Woche
+
+// Eingaben, die der Server noch nicht bestätigt hat. Sie liegen im
+// Gerätespeicher und überleben damit auch das Schließen der App ohne Netz.
+const PENDING_KEY = 'pending-plan';
+let pending = {};
+try { pending = JSON.parse(localStorage.getItem(PENDING_KEY)) || {}; } catch(e) {}
+function storePending() {
+  try { localStorage.setItem(PENDING_KEY, JSON.stringify(pending)); } catch(e) {}
+}
+
+function mealAt(key, d, m) {
+  const p = key+'/'+d+'/'+m;
+  if(p in pending) return pending[p];
+  const w = weeks[key];
+  return (w && w[d] && w[d][m]) || '';
+}
+
+function planOf(key) {
+  const p = emptyPlan();
+  DAYS.forEach(d=>MEALS.forEach(m=>{ p[d][m] = mealAt(key,d,m); }));
+  return p;
+}
+
+function watchWeek(key) {
+  if(watched.has(key)) return;
+  watched.add(key);
+  fbListen(key, data=>{
+    weeks[key] = data;
+    if(key===viewKey) paintPlan();
+    renderHome();
+  });
+}
+
+const mealInputs = [];
+function buildPlanTable() {
   const tbody = document.getElementById('plan-body');
-  tbody.innerHTML='';
   DAYS.forEach(d=>{
     const tr = document.createElement('tr');
     const tdDay = document.createElement('td');
@@ -740,27 +831,33 @@ function renderPlan(plan) {
       inp.className='meal-input';
       inp.type='text';
       inp.placeholder='–';
-      inp.value=(plan&&plan[d]&&plan[d][m])||'';
+      inp.setAttribute('aria-label', d+', '+m);
       inp.dataset.day=d; inp.dataset.meal=m;
-      inp.addEventListener('input', e=>{
-        if(!currentPlan[d]) currentPlan[d]={};
-        currentPlan[d][m]=e.target.value;
-      });
+      inp.addEventListener('input', ()=>setMeal(viewKey,d,m,inp.value));
+      inp.addEventListener('change', ()=>commitMeal(viewKey,d,m));
       inp.addEventListener('focus', ()=>{ lastMealInput = inp; });
+      mealInputs.push(inp);
       td.appendChild(inp); tr.appendChild(td);
     });
     tbody.appendChild(tr);
   });
 }
 
-function loadWeek() {
-  const key = getWeekKey(weekOffset);
-  document.getElementById('week-label').textContent = getWeekLabel(key);
-  document.getElementById('today-btn').style.display = weekOffset!==0?'inline-flex':'none';
-  fbGet(key).then(data=>{
-    currentPlan = data ? JSON.parse(JSON.stringify(data)) : emptyPlan();
-    renderPlan(currentPlan);
+function paintPlan() {
+  mealInputs.forEach(inp=>{
+    const v = mealAt(viewKey, inp.dataset.day, inp.dataset.meal);
+    if(inp.value!==v) inp.value = v;
   });
+}
+
+function loadWeek() {
+  // Eine offene Eingabe gehört noch zur bisher gezeigten Woche.
+  finishEditing();
+  viewKey = getWeekKey(weekOffset);
+  document.getElementById('week-label').textContent = getWeekLabel(viewKey);
+  document.getElementById('today-btn').style.display = weekOffset!==0?'inline-flex':'none';
+  watchWeek(viewKey);
+  paintPlan();
 }
 
 window.changeWeek = function(dir, reset=false) {
@@ -768,24 +865,81 @@ window.changeWeek = function(dir, reset=false) {
   loadWeek();
 };
 
-window.savePlan = async function() {
-  setSyncStatus('saving');
-  const key = getWeekKey(weekOffset);
-  await fbSet(key, currentPlan);
-  // Update archive index
-  const idx = await fbGet('archive-index') || [];
-  if(!idx.includes(key)) {
-    const updated = [key,...idx].slice(0,52);
-    await fbSet('archive-index', updated);
-    archiveKeys = updated;
-  }
-  await updateMealPool(key);
-  setSyncStatus('ok');
-  toast('✓ Wochenplan gespeichert!');
-  const btn = document.getElementById('save-btn');
-  btn.classList.add('success');
-  setTimeout(()=>btn.classList.remove('success'),1500);
-};
+const sendTimers = {};
+function setMeal(key, d, m, value) {
+  const p = key+'/'+d+'/'+m;
+  pending[p] = value; storePending();
+  planStatus();
+  clearTimeout(sendTimers[p]);
+  sendTimers[p] = setTimeout(()=>sendMeal(p), 500);
+  renderHome();
+}
+
+async function sendMeal(p) {
+  clearTimeout(sendTimers[p]); delete sendTimers[p];
+  if(!db || !(p in pending)) return;
+  const value = pending[p];
+  try {
+    await set(ref(db,p), value);
+  } catch(e) { console.error(e); planStatus(true); return; }
+  // Nur abhaken, wenn inzwischen nicht weitergetippt wurde.
+  if(pending[p]===value){ delete pending[p]; storePending(); }
+  if(value.trim()) indexWeek(p.split('/')[0]);
+  planStatus();
+}
+
+// Feld verlassen: sofort senden und das Gericht in die Sammlung aufnehmen.
+function commitMeal(key, d, m) {
+  const p = key+'/'+d+'/'+m;
+  if(p in sendTimers) sendMeal(p);
+  const v = mealAt(key,d,m).trim();
+  if(!v) return;
+  rememberMeal(key, v);
+}
+
+function finishEditing() {
+  const a = document.activeElement;
+  if(viewKey && a && a.classList.contains('meal-input')) commitMeal(viewKey, a.dataset.day, a.dataset.meal);
+  Object.keys(sendTimers).forEach(sendMeal);
+}
+
+let statusTimer = null;
+function planStatus(failed=false) {
+  const el = document.getElementById('plan-status');
+  clearTimeout(statusTimer);
+  if(failed){ el.textContent='Konnte nicht gespeichert werden — bitte Verbindung prüfen.'; return; }
+  if(Object.keys(pending).length===0){ el.textContent='Gespeichert ✓'; return; }
+  el.textContent='Speichert…';
+  statusTimer = setTimeout(()=>{ el.textContent='Auf diesem Gerät gemerkt — wird übertragen, sobald wieder Netz da ist.'; }, 4000);
+}
+
+// Archivverzeichnis: erst ergänzen, wenn der Stand vom Server bekannt ist,
+// sonst würde ein Start ohne Netz das Verzeichnis mit einem leeren überschreiben.
+let archiveIndex = null;
+const toIndex = new Set();
+if(db) onValue(ref(db,'archive-index'), snap=>{
+  archiveIndex = snap.exists() ? Object.values(snap.val()) : [];
+  toIndex.forEach(indexWeek);
+});
+function indexWeek(key) {
+  if(!archiveIndex){ toIndex.add(key); return; }
+  toIndex.delete(key);
+  if(archiveIndex.includes(key)) return;
+  runTransaction(ref(db,'archive-index'), cur=>{
+    const list = cur ? Object.values(cur) : [];
+    return list.includes(key) ? cur : [key,...list];
+  }).catch(e=>console.error(e));
+}
+
+// Beim Wegwischen der App nichts verlieren; beim Zurückkommen kann ein neuer
+// Tag oder eine neue Woche begonnen haben.
+document.addEventListener('visibilitychange', ()=>{
+  if(document.hidden){ finishEditing(); return; }
+  if(viewKey!==getWeekKey(weekOffset)) loadWeek();
+  watchHome();
+  renderTodo(todoItems); renderLoans(loanItems);
+});
+window.addEventListener('pagehide', finishEditing);
 
 // ── Gerichte-Sammlung ────────────────────────────────────────
 let mealPool = [];
@@ -797,21 +951,14 @@ function poolKey(name) {
   return k.replace(/^_+|_+$/g,'') ? k : '';
 }
 
-// Beim Speichern wandert jedes eingetragene Gericht in die Sammlung,
-// zusammen mit dem Datum der Woche, in der es zuletzt dran war.
-async function updateMealPool(weekKey) {
-  const weekDate = weekKey.replace('week-','');
-  const seen = {};
-  DAYS.forEach(d=>MEALS.forEach(m=>{
-    const v = ((currentPlan[d]&&currentPlan[d][m])||'').trim();
-    const k = v ? poolKey(v) : '';
-    if(k) seen[k] = v;
-  }));
-  for(const [k,name] of Object.entries(seen)) {
-    const prev = mealPool.find(p=>p.key===k);
-    if(prev && prev.lastUsed > weekDate) continue;
-    await fbSet('meals/'+k, { name, lastUsed: weekDate });
-  }
+// Jedes eingetragene Gericht wandert in die Sammlung, zusammen mit dem
+// Datum der Woche, in der es zuletzt dran war.
+function rememberMeal(weekKey, name) {
+  const k = poolKey(name), weekDate = weekKey.replace('week-','');
+  if(!k) return;
+  const prev = mealPool.find(p=>p.key===k);
+  if(prev && prev.lastUsed >= weekDate) return;
+  fbSet('meals/'+k, { name, lastUsed: weekDate });
 }
 
 function renderPool() {
@@ -820,7 +967,7 @@ function renderPool() {
   label.textContent = mealPool.length ? `Gerichte-Sammlung (${mealPool.length})` : 'Gerichte-Sammlung';
   box.innerHTML='';
   if(mealPool.length===0){
-    box.innerHTML='<div style="color:var(--muted);font-style:italic;font-size:.9rem">Noch leer — sie füllt sich, sobald du Wochenpläne speicherst.</div>';
+    box.innerHTML='<div style="color:var(--muted);font-style:italic;font-size:.9rem">Noch leer — sie füllt sich, sobald du Gerichte in den Wochenplan einträgst.</div>';
     return;
   }
   const sorted=[...mealPool].sort((a,b)=>(a.name||'').localeCompare(b.name||'','de',{sensitivity:'base'}));
@@ -841,8 +988,8 @@ function usePoolMeal(name) {
   if(!lastMealInput){ toast('Erst ein Feld im Wochenplan antippen'); return; }
   const d=lastMealInput.dataset.day, m=lastMealInput.dataset.meal;
   lastMealInput.value=name;
-  if(!currentPlan[d]) currentPlan[d]={};
-  currentPlan[d][m]=name;
+  setMeal(viewKey,d,m,name);
+  commitMeal(viewKey,d,m);
   toast(`✓ ${d}, ${m}`);
 }
 
@@ -1012,11 +1159,11 @@ window.addShopItem = async function() {
 };
 
 window.generateShopping = async function() {
-  if(!currentPlan) return;
+  const plan=planOf(viewKey);
   let added=0;
   for(const d of DAYS){
     for(const m of MEALS){
-      const v=(currentPlan[d]&&currentPlan[d][m]||'').trim();
+      const v=plan[d][m].trim();
       if(!v) continue;
       if(shopItems.some(i=>i.text===v)) continue;
       const cat=autoCategory(v);
@@ -1025,7 +1172,7 @@ window.generateShopping = async function() {
       added++;
     }
   }
-  showTab('shop',document.querySelectorAll('.tab-btn')[1]);
+  showTab('shop');
   toast(`✓ ${added} Einträge hinzugefügt`);
 };
 
@@ -1055,7 +1202,7 @@ function renderTodo(items) {
     list.innerHTML='<div class="empty-state">Noch keine Aufgaben. Füge deine erste To-Do hinzu!</div>';
     actions.innerHTML=''; return;
   }
-  const today = new Date().toISOString().slice(0,10);
+  const today = localISO();
   const sorted = [...items].sort((a,b)=>{
     if(!!a.done !== !!b.done) return a.done?1:-1;
     const ad=a.due||'9999', bd=b.due||'9999';
@@ -1092,10 +1239,10 @@ function renderTodo(items) {
   }
 }
 
-let todoItems=[];
 fbListen('todos', data=>{
   todoItems = data ? Object.entries(data).map(([id,v])=>({id,...v})) : [];
   renderTodo(todoItems);
+  renderHome();
 });
 
 async function toggleTodo(id) {
@@ -1132,7 +1279,7 @@ function renderLoans(items) {
     list.innerHTML='<div class="empty-state">Nichts unterwegs. Trage ein, was du verliehen oder ausgeliehen hast.</div>';
     return;
   }
-  const today = new Date().toISOString().slice(0,10);
+  const today = localISO();
 
   LOAN_GROUPS.forEach(([dir,label])=>{
     const inGroup = items.filter(i=>(i.dir||'out')===dir);
@@ -1187,10 +1334,10 @@ function renderLoans(items) {
   }
 }
 
-let loanItems=[];
 fbListen('loans', data=>{
   loanItems = data ? Object.entries(data).map(([id,v])=>({id,...v})) : [];
   renderLoans(loanItems);
+  renderHome();
 });
 
 async function toggleLoan(id) {
@@ -1319,9 +1466,13 @@ window.addMilestone = async function() {
 // Einmalige Übernahme der Einträge aus den alten Ideen-Notizen
 async function seedMilestones() {
   if(!db) return;
-  const done = await fbGet('milestones-seeded');
-  if(done) return;
-  const existing = await fbGet('milestones');
+  // Ohne Netz nichts tun: fbGet meldet dann "leer", und die Einträge
+  // würden beim nächsten Verbinden doppelt angelegt.
+  let existing;
+  try {
+    if((await get(ref(db,'milestones-seeded'))).exists()) return;
+    existing = (await get(ref(db,'milestones'))).exists();
+  } catch(e) { return; }
   if(!existing){
     for(const m of MS_SEED) await push(ref(db,'milestones'), m);
   }
@@ -1399,7 +1550,6 @@ async function deleteDictEntry(kid,id) {
 // ── Archive ──────────────────────────────────────────────────
 async function loadArchive() {
   const idx = await fbGet('archive-index') || [];
-  archiveKeys=idx;
   const list=document.getElementById('archive-list');
   list.innerHTML='';
   if(idx.length===0){
@@ -1429,13 +1579,21 @@ async function showArchiveDetail(key) {
     tbody.appendChild(tr);
   });
   document.getElementById('use-as-template-btn').onclick=()=>{
-    currentPlan=JSON.parse(JSON.stringify(data));
+    // Nur leere Felder füllen: Gespeichert wird sofort, da darf nichts
+    // bereits Geplantes verloren gehen.
     weekOffset=0;
-    renderPlan(currentPlan);
-    document.getElementById('week-label').textContent=getWeekLabel(getWeekKey(0));
-    showTab('plan',document.querySelectorAll('.tab-btn')[0]);
+    loadWeek();
+    let filled=0, kept=0;
+    DAYS.forEach(d=>MEALS.forEach(m=>{
+      const v=(data[d]&&data[d][m])||'';
+      if(!v) return;
+      if(mealAt(viewKey,d,m)){ kept++; return; }
+      setMeal(viewKey,d,m,v); commitMeal(viewKey,d,m); filled++;
+    }));
+    paintPlan();
+    showTab('plan');
     showArchiveList();
-    toast('✓ Als Vorlage übernommen');
+    toast(kept ? `✓ ${filled} leere Felder gefüllt` : '✓ Als Vorlage übernommen');
   };
   document.getElementById('archive-list-view').style.display='none';
   document.getElementById('archive-detail-view').style.display='block';
@@ -1452,6 +1610,7 @@ let searchTimer = null;
 
 async function loadAllWeeks() {
   const idx = await fbGet('archive-index') || [];
+  idx.forEach(k=>{ if(weeks[k]) weekCache[k] = weeks[k]; });
   const missing = idx.filter(k=>!(k in weekCache));
   await Promise.all(missing.map(async k=>{ weekCache[k] = await fbGet(k) || {}; }));
   return idx;
@@ -1525,7 +1684,7 @@ window.downloadBackup = async function() {
     }
   }
   if(!data){ toast('Keine Daten gefunden'); return; }
-  const stamp = new Date().toISOString().slice(0,10);
+  const stamp = localISO();
   const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -1535,17 +1694,86 @@ window.downloadBackup = async function() {
   toast('✓ Sicherung gespeichert');
 };
 
+// ── Heute ────────────────────────────────────────────────────
+// Gemeinsame Zeile für To-Dos und Leihsachen: abhaken, Text, Frist.
+function homeRow(title, sub, due, today, checkLabel, onCheck) {
+  const div=document.createElement('div'); div.className='shop-item';
+  const cb=document.createElement('button'); cb.className='check-btn';
+  cb.title=checkLabel; cb.setAttribute('aria-label', checkLabel+': '+title);
+  cb.onclick=onCheck;
+  const wrap=document.createElement('div'); wrap.style.flex='1';
+  const t=document.createElement('span'); t.className='item-text'; t.textContent=title; wrap.appendChild(t);
+  if(sub){ const s=document.createElement('div'); s.className='loan-person'; s.textContent=sub; wrap.appendChild(s); }
+  const b=document.createElement('div'); b.className='due-badge'+(due<today?' over':'');
+  b.textContent = due<today ? 'überfällig · '+msFormatDate(due) : 'heute';
+  wrap.appendChild(b);
+  div.appendChild(cb); div.appendChild(wrap);
+  return div;
+}
+
+function homeList(id, rows, note) {
+  const box=document.getElementById(id);
+  box.innerHTML='';
+  rows.forEach(x=>box.appendChild(x));
+  if(note){ const n=document.createElement('div'); n.className='home-note'; n.textContent=note; box.appendChild(n); }
+}
+
+function renderHome() {
+  const now=new Date(), today=localISO(now), key=getWeekKey(0);
+  const day=DAYS[(now.getDay()+6)%7];
+  document.getElementById('home-date').textContent =
+    now.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
+
+  homeList('home-meals', MEALS.map(m=>{
+    const dish=mealAt(key,day,m).trim();
+    const div=document.createElement('div'); div.className='home-meal';
+    const l=document.createElement('div'); l.className='label'; l.textContent=m;
+    const t=document.createElement('div'); t.className='dish'+(dish?'':' home-none');
+    t.textContent = dish || 'noch nichts geplant';
+    div.appendChild(l); div.appendChild(t);
+    return div;
+  }));
+
+  const byDue=(a,b)=>a.due.localeCompare(b.due);
+  const open=todoItems.filter(i=>!i.done);
+  const due=open.filter(i=>i.due && i.due<=today).sort(byDue);
+  const later=open.length-due.length;
+  homeList('home-todos',
+    due.map(i=>homeRow(i.text,'',i.due,today,'Erledigt',()=>{ toggleTodo(i.id); toast('✓ Erledigt'); })),
+    (due.length ? '' : 'Heute ist nichts fällig. ') + (later ? `${later} weitere offen.` : ''));
+
+  const out=loanItems.filter(i=>!i.back);
+  const back=out.filter(i=>i.due && i.due<=today).sort(byDue);
+  const rest=out.length-back.length;
+  homeList('home-loans',
+    back.map(i=>homeRow(i.item, i.person ? ((i.dir||'out')==='out'?'bei ':'von ')+i.person : '', i.due, today, 'Zurück',
+      ()=>{ toggleLoan(i.id); toast('✓ Zurück'); })),
+    (back.length ? '' : 'Nichts muss heute zurück. ') + (rest ? `${rest} weitere unterwegs.` : ''));
+}
+
+// Die laufende Woche immer mithören, auch wenn im Plan eine andere offen ist.
+function watchHome() { watchWeek(getWeekKey(0)); renderHome(); }
+
+window.showToday = function() { changeWeek(0,true); showTab('plan'); };
+
 // ── Tabs ─────────────────────────────────────────────────────
-window.showTab = function(id, btn) {
+window.showTab = function(id) {
   document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
-  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active', b.dataset.tab===id));
   document.getElementById('sec-'+id).classList.add('active');
-  if(btn) btn.classList.add('active');
+  if(id==='home') renderHome();
   if(id==='archive') loadArchive();
 };
 
 // ── Init ─────────────────────────────────────────────────────
+buildPlanTable();
 loadWeek();
+watchHome();
+// Was beim letzten Mal ohne Netz liegen blieb, jetzt nachreichen.
+if(db) Object.entries(pending).forEach(([p,v])=>{
+  if(v.trim()) rememberMeal(p.split('/')[0], v.trim());
+  sendMeal(p);
+});
 renderPool();
 </script>
 </body>
