@@ -228,6 +228,11 @@ h2.section-title { font-family: 'DM Serif Display', serif; font-weight: 400; fon
 .row-cat { border: none; background: transparent; color: var(--border2); font-family: inherit; font-size: .72rem; outline: none; max-width: 92px; cursor: pointer; text-align: right; }
 .row-cat:hover { color: var(--muted); }
 
+/* ── Leihliste ── */
+.loan-person { font-size: .8rem; color: var(--muted); margin-top: 2px; }
+.loan-person.done { text-decoration: line-through; }
+#loan-dir { max-width: 170px; }
+
 /* ── To-Do Fälligkeit ── */
 .todo-due { flex: 0 0 auto; max-width: 160px; }
 .due-badge { display: inline-block; font-size: .74rem; color: var(--muted); background: var(--bg2); border-radius: 10px; padding: 1px 9px; margin-top: 3px; }
@@ -350,6 +355,10 @@ svg.icon { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-w
       <svg class="icon" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
       To-Do
     </button>
+    <button class="tab-btn" onclick="showTab('loans',this)">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a2 2 0 012-2h16"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a2 2 0 01-2 2H3"/></svg>
+      Leihliste
+    </button>
     <button class="tab-btn" onclick="showTab('milestones',this)">
       <svg class="icon" viewBox="0 0 24 24"><path d="M12 2l2.4 5.2 5.6.7-4.2 3.9 1.1 5.6L12 14.7 7.1 17.4l1.1-5.6L4 7.9l5.6-.7z"/></svg>
       Meilensteine
@@ -448,6 +457,27 @@ svg.icon { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-w
     <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap" id="todo-actions"></div>
   </section>
 
+  <!-- ── LEIHLISTE ── -->
+  <section id="sec-loans" class="section">
+    <h2 class="section-title">Leihliste</h2>
+    <p style="color:var(--muted);margin-bottom:16px;font-style:italic;font-size:.95rem">Was ist gerade unterwegs — und wo liegt etwas, das uns nicht gehört?</p>
+    <div class="shop-add">
+      <select class="shop-cat-select" id="loan-dir">
+        <option value="out">verliehen an…</option>
+        <option value="in">ausgeliehen von…</option>
+      </select>
+      <input class="text-input" id="loan-item" placeholder="Was?" onkeydown="if(event.key==='Enter')addLoan()"/>
+      <input class="text-input" id="loan-person" placeholder="Wer?" onkeydown="if(event.key==='Enter')addLoan()"/>
+      <input class="text-input todo-due" type="date" id="loan-due" title="Zurück bis (optional)"/>
+      <button class="btn primary" onclick="addLoan()">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        Eintragen
+      </button>
+    </div>
+    <div class="shop-list" id="loan-list"></div>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap" id="loan-actions"></div>
+  </section>
+
   <!-- ── MEILENSTEINE ── -->
   <section id="sec-milestones" class="section">
     <h2 class="section-title">Meilensteine</h2>
@@ -519,7 +549,7 @@ svg.icon { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-w
 
       <div class="data-box">
         <h3>Datensicherung</h3>
-        <p>Lädt alles — Wochenpläne, Einkauf, Ideen, To-Dos, Meilensteine und Wörterbuch — als eine Datei auf dieses Gerät. Gut aufgehoben für den Fall der Fälle.</p>
+        <p>Lädt alles — Wochenpläne, Einkauf, Ideen, To-Dos, Leihliste, Meilensteine und Wörterbuch — als eine Datei auf dieses Gerät. Gut aufgehoben für den Fall der Fälle.</p>
         <button class="btn" onclick="downloadBackup()">
           <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
           Sicherung herunterladen
@@ -1086,6 +1116,106 @@ window.addTodoItem = async function() {
   inp.value=''; dueEl.value=''; inp.focus();
   if(!db){todoItems.push({id:Date.now().toString(),text,due,done:false});renderTodo(todoItems);return;}
   await push(ref(db,'todos'),{text,due,done:false});
+};
+
+// ── Leihliste ────────────────────────────────────────────────
+const LOAN_GROUPS = [
+  ['out', 'Verliehen — ist bei anderen'],
+  ['in',  'Ausgeliehen — liegt bei uns']
+];
+
+function renderLoans(items) {
+  const list = document.getElementById('loan-list');
+  const actions = document.getElementById('loan-actions');
+  list.innerHTML=''; actions.innerHTML='';
+  if(!items||items.length===0){
+    list.innerHTML='<div class="empty-state">Nichts unterwegs. Trage ein, was du verliehen oder ausgeliehen hast.</div>';
+    return;
+  }
+  const today = new Date().toISOString().slice(0,10);
+
+  LOAN_GROUPS.forEach(([dir,label])=>{
+    const inGroup = items.filter(i=>(i.dir||'out')===dir);
+    if(inGroup.length===0) return;
+    // Offene zuerst, danach nach Rückgabedatum — Einträge ohne Datum ans Ende.
+    inGroup.sort((a,b)=>{
+      if(!!a.back !== !!b.back) return a.back?1:-1;
+      return (a.due||'9999').localeCompare(b.due||'9999');
+    });
+    const head=document.createElement('div'); head.className='shop-group-head';
+    const open = inGroup.filter(i=>!i.back).length;
+    head.appendChild(document.createTextNode(open ? `${label} · ${open}` : label));
+    list.appendChild(head);
+
+    inGroup.forEach(item=>{
+      const div=document.createElement('div'); div.className='shop-item';
+      const cb=document.createElement('button');
+      cb.className='check-btn'+(item.back?' done':'');
+      cb.title = item.back ? 'Doch noch unterwegs' : 'Zurück';
+      cb.innerHTML=item.back?'<svg class="icon" style="width:13px;height:13px;stroke:white" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>':'';
+      cb.onclick=()=>toggleLoan(item.id);
+
+      const wrap=document.createElement('div'); wrap.style.flex='1';
+      const line=document.createElement('span'); line.className='item-text'+(item.back?' done':'');
+      line.textContent=item.item;
+      wrap.appendChild(line);
+      if(item.person){
+        const p=document.createElement('div'); p.className='loan-person'+(item.back?' done':'');
+        p.textContent = (dir==='out' ? 'bei ' : 'von ') + item.person;
+        wrap.appendChild(p);
+      }
+      if(item.due){
+        const b=document.createElement('div');
+        const overdue = !item.back && item.due < today;
+        b.className='due-badge'+(overdue?' over':'');
+        b.textContent = (overdue?'überfällig · ':'zurück bis ') + msFormatDate(item.due);
+        wrap.appendChild(b);
+      }
+
+      const del=document.createElement('button'); del.className='del-btn';
+      del.innerHTML='<svg class="icon" style="width:16px;height:16px" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>';
+      del.onclick=()=>deleteLoan(item.id);
+      div.appendChild(cb); div.appendChild(wrap); div.appendChild(del);
+      list.appendChild(div);
+    });
+  });
+
+  if(items.some(i=>i.back)){
+    const b=document.createElement('button'); b.className='btn';
+    b.innerHTML='<svg class="icon" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg> Erledigte entfernen';
+    b.onclick=clearReturnedLoans; actions.appendChild(b);
+  }
+}
+
+let loanItems=[];
+fbListen('loans', data=>{
+  loanItems = data ? Object.entries(data).map(([id,v])=>({id,...v})) : [];
+  renderLoans(loanItems);
+});
+
+async function toggleLoan(id) {
+  const item=loanItems.find(i=>i.id===id); if(!item) return;
+  if(!db){ item.back=!item.back; renderLoans(loanItems); return; }
+  await fbSet('loans/'+id, {...withoutId(item), back: !item.back});
+}
+async function deleteLoan(id) {
+  if(!db){ loanItems=loanItems.filter(i=>i.id!==id); renderLoans(loanItems); return; }
+  await remove(ref(db,'loans/'+id));
+}
+async function clearReturnedLoans() {
+  for(const item of loanItems.filter(i=>i.back)) await deleteLoan(item.id);
+}
+
+window.addLoan = async function() {
+  const iEl=document.getElementById('loan-item'), pEl=document.getElementById('loan-person');
+  const dEl=document.getElementById('loan-due'), dirEl=document.getElementById('loan-dir');
+  const itemName=iEl.value.trim();
+  if(!itemName){ toast('Bitte eintragen, worum es geht'); iEl.focus(); return; }
+  const entry = { item:itemName, person:pEl.value.trim(), due:dEl.value||'', dir:dirEl.value||'out', back:false };
+  iEl.value=''; pEl.value=''; dEl.value=''; iEl.focus();
+  if(!db){ loanItems.push({id:Date.now().toString(),...entry}); renderLoans(loanItems); return; }
+  await push(ref(db,'loans'), entry);
+  toast('✓ Eingetragen');
 };
 
 // ── Meilensteine ─────────────────────────────────────────────
